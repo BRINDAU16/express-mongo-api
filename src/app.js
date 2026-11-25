@@ -16,8 +16,10 @@ const app = express();
 app.set('trust proxy', 1);
 
 app.use(helmet());
-app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',') || '*' }));
-app.use(express.json({ limit: '10kb' }));
+const corsOrigin = process.env.CORS_ORIGIN || '*';
+app.use(cors({
+  origin: corsOrigin === '*' ? '*' : corsOrigin.split(',')
+}));app.use(express.json({ limit: '10kb' }));
 if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
 // Strict limiter for login/register (brute-force protection)
