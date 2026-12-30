@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-mode="newtab">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TaskFlow — your day, gently</title>
+    <link rel="stylesheet" href="app.css">
+  </head>
+  <body>
+    <main id="app" class="app-shell" aria-live="polite">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="TaskFlow home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>taskflow</span>
+        </a>
+        <div class="topbar-right">
+          <span class="topbar-note">A little progress, every day</span>
+          <label class="theme-control">
+            <span class="sr-only">Choose theme</span>
+            <select id="theme-select" aria-label="Choose theme">
+              <option value="bear">🐻 Bear</option>
+              <option value="flowers">🌷 Flowers</option>
+              <option value="classic">◌ Classic</option>
+              <option value="dark">☾ Dark</option>
+            </select>
+          </label>
+          <div class="topbar-actions">
+            <button id="open-side-panel-button" class="header-button" type="button" aria-label="Open side panel" title="Open side panel">▣</button>
+            <a class="header-button settings-link" href="settings.html" target="_blank" aria-label="Settings" title="Settings">⚙</a>
+          </div>
+        </div>
+      </header>
+
+      <section id="auth-view" class="auth-view" hidden>
+        <div class="auth-intro">
+          <span class="eyebrow">YOUR LITTLE SPACE TO FOCUS</span>
+          <h1 id="auth-title">Welcome back</h1>
+          <p id="auth-subtitle">A calmer way to get things done.</p>
+        </div>
+        <form id="auth-form" class="auth-form">
+          <label id="name-field" class="field" hidden>
+            <span>Your name</span>
+            <input name="name" autocomplete="name" minlength="2" maxlength="50">
+          </label>
+          <label class="field">
+            <span>Email</span>
+            <input name="email" type="email" autocomplete="email" required>
+          </label>
+          <label class="field">
+            <span>Password</span>
+            <input name="password" type="password" autocomplete="current-password" minlength="8" required>
+          </label>
+          <p id="auth-error" class="message error-message" role="alert" hidden></p>
+          <button id="auth-submit" class="button button-primary full-button" type="submit">Sign in</button>
+        </form>
+        <p class="auth-switch">
+          <span id="auth-switch-copy">New to TaskFlow?</span>
+          <button id="auth-switch" class="text-button" type="button">Create an account</button>
+        </p>
+      </section>
+
+      <section id="dashboard-view" class="dashboard-view" hidden>
+        <div class="dashboard-heading">
+          <div class="welcome-row">
+            <div>
+              <span class="eyebrow" id="today-label">A FRESH START</span>
+              <h1 id="welcome-title">Your day, gently.</h1>
+              <p class="welcome-copy">Take a breath. Choose one small thing to begin.</p>
+            </div>
+            <div class="account-actions">
+              <button id="close-dashboard-button" class="dashboard-close-button" type="button" title="Close dashboard and return to your previous tab">
+                <span aria-hidden="true">×</span> Close dashboard
+              </button>
+              <button id="logout-button" class="logout-button" type="button">Log out</button>
+            </div>
+          </div>
+          <div class="summary-card">
+            <div>
+              <span class="summary-label">TODAY'S FOCUS</span>
+              <p id="task-summary">Loading your tasks...</p>
+            </div>
+            <span class="summary-sparkle" aria-hidden="true">✦</span>
+          </div>
+        </div>
+        <div class="workspace-grid">
+          <section class="task-panel" aria-labelledby="task-list-title">
+            <div class="list-heading">
+              <div>
+                <span class="eyebrow">ONE THING AT A TIME</span>
+                <h2 id="task-list-title">Your tasks</h2>
+              </div>
+              <span id="task-count" class="count-pill">0</span>
+            </div>
+            <div class="task-tabs" role="group" aria-label="Task status">
+              <button class="task-tab" type="button" data-task-tab="todo" aria-pressed="true">To Do <span class="task-tab-count" id="todo-task-count">0</span></button>
+              <button class="task-tab" type="button" data-task-tab="completed" aria-pressed="false">Completed <span class="task-tab-count" id="completed-task-count">0</span></button>
+            </div>
+            <div id="task-loading" class="state-card"><span class="spinner" aria-hidden="true"></span> Gathering your tasks...</div>
+            <div id="task-list" class="task-list"></div>
+            <div id="task-empty" class="state-card empty-state" hidden>
+              <span class="empty-illustration" aria-hidden="true">☁</span>
+              <strong id="task-empty-title">A little room to breathe</strong>
+              <span id="task-empty-copy">Add a task when you're ready.</span>
+            </div>
+            <p id="dashboard-error" class="message error-message" role="alert" hidden></p>
+          </section>
+          <aside class="composer-panel">
+            <div class="composer-copy">
+              <span class="eyebrow">MAKE A NOTE</span>
+              <h2>What’s on your mind?</h2>
+              <p>Get it out of your head and into your day.</p>
+            </div>
+            <form id="task-form" class="task-form">
+              <label class="field" for="task-title"><span>Task</span>
+                <input id="task-title" name="title" placeholder="e.g. Water the plants" maxlength="100" required>
+              </label>
+              <label class="field" for="task-description"><span>Details <span class="optional">(optional)</span></span>
+                <textarea id="task-description" name="description" placeholder="A little more context..." maxlength="1000" rows="4"></textarea>
+              </label>
+              <label class="field" for="task-due-date"><span>Due date <span class="optional">(optional)</span></span>
+                <input id="task-due-date" name="dueDate" type="date">
+              </label>
+              <div class="task-form-bottom">
+                <button class="button button-primary add-button" type="submit"><span aria-hidden="true">+</span> Add task</button>
+              </div>
+              <p id="task-error" class="message error-message" role="alert" hidden></p>
+            </form>
+            <div class="gentle-tip"><span aria-hidden="true">✿</span><p>You don’t have to do it all at once. Just begin.</p></div>
+          </aside>
+        </div>
+      </section>
+      <footer class="footer-note"><span>Small steps count.</span><span aria-hidden="true">♡</span></footer>
+    </main>
+    <script src="api.js" defer></script>
+    <script src="app.js" defer></script>
+  </body>
+</html>

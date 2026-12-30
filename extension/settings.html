@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" data-mode="settings">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TaskFlow settings</title>
+    <link rel="stylesheet" href="app.css">
+    <link rel="stylesheet" href="settings.css">
+  </head>
+  <body>
+    <main class="settings-shell">
+      <header class="topbar">
+        <a class="brand" href="newtab.html" aria-label="TaskFlow home">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span>taskflow</span>
+        </a>
+      </header>
+
+      <section class="settings-content">
+        <div class="settings-intro">
+          <span class="eyebrow">MAKE IT YOURS</span>
+          <h1>TaskFlow settings</h1>
+          <p>Choose the little ways TaskFlow can support your day.</p>
+        </div>
+        <form id="settings-form" class="settings-form">
+          <section class="settings-section" aria-labelledby="appearance-heading">
+            <div class="settings-section-heading">
+              <span class="settings-icon" aria-hidden="true">◐</span>
+              <div>
+                <h2 id="appearance-heading">Appearance</h2>
+                <p>Set the theme shared by your popup, dashboard, side panel and widget.</p>
+              </div>
+            </div>
+            <label class="field appearance-field" for="theme-select">
+              <span>Theme</span>
+              <select id="theme-select" aria-label="Choose theme">
+                <option value="bear">🐻 Bear</option>
+                <option value="flowers">🌷 Flowers</option>
+                <option value="classic">◌ Classic</option>
+                <option value="dark">☾ Dark</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="settings-section" aria-labelledby="font-heading">
+            <div class="settings-section-heading">
+              <span class="settings-icon" aria-hidden="true">Aa</span>
+              <div>
+                <h2 id="font-heading">Font</h2>
+                <p>Choose a type style for every TaskFlow view.</p>
+              </div>
+            </div>
+            <label class="field appearance-field" for="font-family">
+              <span>Font style</span>
+              <select id="font-family">
+                <option value="modern">Modern sans-serif</option>
+                <option value="rounded">Friendly rounded</option>
+                <option value="elegant">Elegant serif</option>
+                <option value="handwritten">Handwritten</option>
+                <option value="minimal">Minimal professional</option>
+                <option value="playful">Playful</option>
+              </select>
+            </label>
+          </section>
+
+          <section class="settings-section" aria-labelledby="palette-heading">
+            <div class="settings-section-heading">
+              <span class="settings-icon" aria-hidden="true">◉</span>
+              <div>
+                <h2 id="palette-heading">Colour palette</h2>
+                <p>Coordinated backgrounds, surfaces, text and accents across every view.</p>
+              </div>
+            </div>
+            <label class="field appearance-field" for="color-palette">
+              <span>Palette</span>
+              <select id="color-palette">
+                <option value="theme">Match selected theme</option>
+                <option value="lavender">Soft lavender</option>
+                <option value="ocean">Calm ocean</option>
+                <option value="sage">Quiet sage</option>
+                <option value="rose">Warm rose</option>
+                <option value="custom">Custom colours</option>
+              </select>
+              <small class="appearance-help">Dark mode uses a coordinated dark variation of the selected palette.</small>
+            </label>
+          </section>
+
+          <section class="settings-section custom-colours-section" aria-labelledby="custom-colours-heading">
+            <div class="settings-section-heading">
+              <span class="settings-icon" aria-hidden="true">◉</span>
+              <div>
+                <h2 id="custom-colours-heading">Custom colours</h2>
+                <p>Choose six independent colours. Edits preview here until you save them.</p>
+              </div>
+            </div>
+            <div class="custom-colour-grid">
+              <label class="custom-colour-field">
+                <span>Background</span>
+                <span class="custom-colour-inputs">
+                  <input class="custom-colour-picker" type="color" data-colour="background" aria-label="Choose background colour">
+                  <input class="custom-colour-hex" type="text" data-colour="background" aria-label="Background colour HEX" inputmode="text" maxlength="7" spellcheck="false">
+                </span>
+              </label>
+              <label class="custom-colour-field">
+                <span>Task cards and panels</span>
+                <span class="custom-colour-inputs">
+                  <input class="custom-colour-picker" type="color" data-colour="surface" aria-label="Choose task card and panel colour">
+                  <input class="custom-colour-hex" type="text" data-colour="surface" aria-label="Task card and panel colour HEX" inputmode="text" maxlength="7" spellcheck="false">
+                </span>
+              </label>
+              <label class="custom-colour-field">
+                <span>Accent and buttons</span>
+                <span class="custom-colour-inputs">
+                  <input class="custom-colour-picker" type="color" data-colour="accent" aria-label="Choose accent and button colour">
+                  <input class="custom-colour-hex" type="text" data-colour="accent" aria-label="Accent and button colour HEX" inputmode="text" maxlength="7" spellcheck="false">
+                </span>
+              </label>
+              <label class="custom-colour-field">
+                <span>Primary text</span>
+                <span class="custom-colour-inputs">
+                  <input class="custom-colour-picker" type="color" data-colour="primaryText" aria-label="Choose primary text colour">
+                  <input class="custom-colour-hex" type="text" data-colour="primaryText" aria-label="Primary text colour HEX" inputmode="text" maxlength="7" spellcheck="false">
+                </span>
+              </label>
+              <label class="custom-colour-field">
+                <span>Secondary text</span>
+                <span class="custom-colour-inputs">
+                  <input class="custom-colour-picker" type="color" data-colour="secondaryText" aria-label="Choose secondary text colour">
+                  <input class="custom-colour-hex" type="text" data-colour="secondaryText" aria-label="Secondary text colour HEX" inputmode="text" maxlength="7" spellcheck="false">
+                </span>
+              </label>
+              <label class="custom-colour-field">
+                <span>Borders and dividers</span>
+                <span class="custom-colour-inputs">
+                  <input class="custom-colour-picker" type="color" data-colour="border" aria-label="Choose border and divider colour">
+                  <input class="custom-colour-hex" type="text" data-colour="border" aria-label="Border and divider colour HEX" inputmode="text" maxlength="7" spellcheck="false">
+                </span>
+              </label>
+            </div>
+            <p id="custom-colour-warning" class="custom-colour-warning" role="status" aria-live="polite"></p>
+            <div class="custom-colour-actions">
+              <button id="reset-custom-colours" class="button button-secondary" type="button">Reset to theme defaults</button>
+              <button id="save-custom-colours" class="button button-primary" type="button">Save custom colours</button>
+            </div>
+          </section>
+
+          <section class="settings-section" aria-labelledby="celebration-heading">
+            <div class="settings-section-heading">
+              <span class="settings-icon" aria-hidden="true">✦</span>
+              <div>
+                <h2 id="celebration-heading">Completion celebrations</h2>
+                <p>A little fanfare when every task is complete.</p>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <span><strong>Celebrate completed task lists</strong><small>Zero tasks will not count as complete.</small></span>
+              <input id="celebrations-enabled" type="checkbox">
+            </label>
+          </section>
+
+          <section class="settings-section" aria-labelledby="reminder-heading">
+            <div class="settings-section-heading">
+              <span class="settings-icon" aria-hidden="true">◷</span>
+              <div>
+                <h2 id="reminder-heading">Reminders</h2>
+                <p>Gentle notifications from Chrome while you are signed in. No passwords or tokens are included.</p>
+              </div>
+            </div>
+            <label class="toggle-row">
+              <span><strong>Daily reminder</strong><small>One reminder each day at your chosen time.</small></span>
+              <input id="daily-reminder-enabled" type="checkbox">
+            </label>
+            <label class="time-row" for="daily-reminder-time">
+              <span><strong>Reminder time</strong><small>Used for daily and due-date reminders.</small></span>
+              <input id="daily-reminder-time" type="time" value="09:00">
+            </label>
+            <label class="toggle-row">
+              <span><strong>Due-date reminders</strong><small>Notify once on the due date, at the reminder time. Tasks must have a due date.</small></span>
+              <input id="due-reminders-enabled" type="checkbox">
+            </label>
+          </section>
+
+          <section class="settings-section" aria-labelledby="widget-heading">
+            <div class="settings-section-heading">
+              <span class="settings-icon" aria-hidden="true">▣</span>
+              <div>
+                <h2 id="widget-heading">Widget behaviour</h2>
+                <p>Pick where you want quick access to your tasks.</p>
+              </div>
+            </div>
+            <label class="field widget-mode-field" for="widget-mode">
+              <span>Widget display</span>
+              <select id="widget-mode">
+                <option value="off">Off</option>
+                <option value="floating">Floating widget on websites</option>
+                <option value="sidepanel">Chrome side panel</option>
+                <option value="both">Both</option>
+              </select>
+            </label>
+            <div class="permission-note">
+              <strong>Website permission for the floating widget</strong>
+              <p>When you save a choice that includes the floating widget, Chrome will ask to allow TaskFlow on <code>http://*/*</code> and <code>https://*/*</code>. This broad access is needed to show the widget across websites. It is requested only when you enable that option, and can be removed by switching the widget off. Chrome internal pages and the Chrome Web Store do not allow extensions to inject widgets.</p>
+            </div>
+          </section>
+
+          <p id="settings-message" class="settings-message" role="status" aria-live="polite"></p>
+          <div class="settings-actions">
+            <a class="button button-secondary" href="newtab.html">Back to TaskFlow</a>
+            <button class="button button-primary" type="submit">Save settings</button>
+          </div>
+        </form>
+      </section>
+      <footer class="footer-note"><span>Small steps count.</span><span aria-hidden="true">♡</span></footer>
+    </main>
+    <script src="api.js" defer></script>
+    <script src="settings.js" defer></script>
+  </body>
+</html>

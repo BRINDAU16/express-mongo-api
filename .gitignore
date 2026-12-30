@@ -1,4 +1,12 @@
 node_modules/
 .env
+.env.*
+!.env.example
 *.log
 coverage/
+dist/
+build/
+.vite/
+.DS_Store
+Thumbs.db
+*.zip
