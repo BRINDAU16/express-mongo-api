@@ -1,67 +1,84 @@
 # TaskFlow
 
-TaskFlow is a personal task manager with a Node.js/Express API, a React + Vite frontend starter, and a Chrome Manifest V3 extension. The extension includes a toolbar popup, a full dashboard tab, a Chrome side panel, and an optional floating widget for websites.
+TaskFlow is a personal task manager with a Chrome extension, an Express API, and a React + Vite frontend starter. The extension includes a toolbar popup, a full dashboard tab, a Chrome side panel, and an optional floating widget for websites.
 
 ## Features
 
-- Register, sign in, and manage tasks through the Express API.
-- Create, complete, and delete tasks in the extension, with separate To Do and Completed views.
-- Use four themes, appearance settings, reminders, and task-completion celebrations.
-- Choose To Do and Completed task tabs in the popup, dashboard, side panel, and floating widget.
-- Enable the floating widget or side panel from extension settings.
+- Create an account, sign in, and manage tasks through the TaskFlow API.
+- Create, edit, complete, and delete tasks, with separate **To Do** and **Completed** tabs.
+- Choose Bear, Flowers, Classic, or Dark; customise colours, fonts, reminders, and widget behaviour.
+- Resize and reposition the floating widget; its size and position are saved.
+- Use task reminders and completion celebrations.
+- Keep Chrome's native New Tab page unchanged.
 
-No product screenshots are currently included in the repository.
+No product screenshots are currently included in this repository.
 
-## Prerequisites
+## Install the Chrome extension
+
+### Install from GitHub
+
+1. Open the [TaskFlow GitHub repository](https://github.com/BRINDAU16/express-mongo-api).
+2. Select **Code > Download ZIP**, then extract the downloaded repository.
+3. In Chrome, open `chrome://extensions` and enable **Developer mode**.
+4. Select **Load unpacked** and choose the extracted `extension` folder (the folder containing `manifest.json`).
+5. Pin TaskFlow from Chrome's Extensions menu to keep its toolbar button handy.
+
+When a versioned release is available, you can instead download its `TaskFlow-vX.Y.Z.zip` asset from the repository's **Releases** page. Extract it and load the extracted folder containing `manifest.json`.
+
+### First use
+
+1. Select the TaskFlow toolbar icon to open the compact popup.
+2. Choose **Register** to create an account, or **Login** if you already have one.
+3. After signing in, add tasks and switch between **To Do** and **Completed**.
+4. Use **Dashboard** in the popup to open the full dashboard in a tab.
+5. Open extension settings to choose a theme, configure reminders, and enable the side panel or floating widget.
+6. To use the side panel, open it from Chrome's side-panel controls after enabling it in TaskFlow settings. The floating widget can be enabled for websites where you grant the requested site access.
+
+The extension uses the deployed TaskFlow API by default, so no backend setup is needed for normal use. The first request may take longer if the hosting service has been idle. Chrome restricts extensions on pages such as `chrome://` pages and the Chrome Web Store; the floating widget cannot run there.
+
+## Get updates
+
+Watch the repository or check its **Releases** page for new versions. For an unpacked installation, download and extract the updated source or release ZIP, then open `chrome://extensions` and select **Reload** for TaskFlow after replacing the extension files. Chrome does not automatically update an unpacked extension from GitHub. If you changed the local API setting, reapply that change to the new files before reloading.
+
+## Use a local backend (optional)
+
+The extension is configured for the deployed API at `https://express-mongo-api-sgj4.onrender.com/api`. To point it at a local backend, edit `extension/api.js` and set `API_BASE` to `http://localhost:5000/api`. The manifest already permits that local host. Save the change and select **Reload** for TaskFlow at `chrome://extensions`.
+
+### Backend prerequisites
 
 - Node.js 20 or newer and npm.
+- MongoDB locally, or a MongoDB Atlas account.
 - Git.
-- MongoDB, either a local installation or a MongoDB Atlas account.
-- Google Chrome to load and use the extension.
 
-## Get the project
+Clone the repository and install backend dependencies:
 
 ```sh
 git clone https://github.com/BRINDAU16/express-mongo-api.git
 cd express-mongo-api
-```
-
-## Configure MongoDB and the backend
-
-Install the backend dependencies:
-
-```sh
 npm ci
 ```
 
-Create a local environment file from the safe example:
+Create a local environment file from the placeholder example:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-On macOS or Linux, use `cp .env.example .env` instead. Edit `.env` on your computer; never commit it or share its values.
+On macOS or Linux, run `cp .env.example .env`. Update `.env` on your own computer; never commit or share its values. Set `MONGO_URI` to your local MongoDB connection string or an Atlas connection string. For Atlas, create a database user and allow the backend computer's IP address in **Network Access**. Set `JWT_SECRET` to a long, unique private value.
 
-The example uses a local MongoDB URI. To use MongoDB Atlas instead:
+The example lists `NODE_ENV`, `PORT`, `MONGO_URI`, `JWT_SECRET`, and `JWT_EXPIRES_IN`. The server defaults to port `5000`.
 
-1. Create a cluster and a database user in Atlas.
-2. In **Network Access**, allow the IP address of the computer running the backend. Avoid opening database access to every IP address unless you understand the security implications.
-3. Copy the application connection string from Atlas and put it in `MONGO_URI` in `.env`. Replace its username, password, and database name locally; do not put real credentials in source files.
-4. Set `JWT_SECRET` in `.env` to a long, unique random value. Keep it private.
-
-The available example variables are `NODE_ENV`, `PORT`, `MONGO_URI`, `JWT_SECRET`, and `JWT_EXPIRES_IN`. The server defaults to port `5000`.
-
-Start the backend:
+Run the backend:
 
 ```sh
 npm run dev
 ```
 
-The API should be available at `http://localhost:5000`; check `http://localhost:5000/health` for a health response. `npm start` starts the server without the development file watcher. The backend tests can be run with `npm test`.
+The local API is available at `http://localhost:5000`; `http://localhost:5000/health` provides a health check. Use `npm start` to run without the development file watcher, and `npm test` to run the backend test suite.
 
-## Run the frontend starter
+## Frontend starter (optional)
 
-The `frontend` directory is a Vite/React starter. Its current task interactions use local frontend state; they are not connected to the Express API.
+The `frontend` folder is a separate Vite/React starter. Its current task interactions use local frontend state and are not connected to the Express API.
 
 ```sh
 cd frontend
@@ -69,46 +86,21 @@ npm install
 npm run dev
 ```
 
-Use the local URL printed by Vite. To create and check a production build, run `npm run build`; `npm run lint` runs ESLint.
+Use the local URL printed by Vite. Run `npm run build` for a production build or `npm run lint` for ESLint.
 
-## Install the Chrome extension
+## Permissions and privacy
 
-1. Open `chrome://extensions` in Chrome and enable **Developer mode**.
-2. Select **Load unpacked** and choose this repository's `extension` folder.
-3. Pin TaskFlow from Chrome's Extensions menu to access its toolbar popup.
-4. Open **Settings** in the extension to configure the theme, reminders, and optional widget modes.
-
-The extension uses the Chrome `storage`, `alarms`, `notifications`, `scripting`, and `sidePanel` permissions. It contacts the configured API host. When the floating widget is enabled, Chrome asks for optional access to websites; grant only the access you want to use. Chrome internal pages and the Chrome Web Store do not allow content-script widgets.
-
-The toolbar popup is available from the extension icon. **Open dashboard** opens the full dashboard in a tab. The extension does not replace Chrome's native New Tab page.
-
-## Connect the extension to a local backend
-
-By default, the extension uses the deployed TaskFlow API. To use the backend running on your computer:
-
-1. Open `extension/api.js` and set `API_BASE` to `http://localhost:5000/api`.
-2. Confirm that `extension/manifest.json` includes the `http://localhost:5000/*` host permission.
-3. Save the files, then select **Reload** for TaskFlow on `chrome://extensions`.
-4. Open the extension and register or sign in against your local backend.
-
-The local API URL is a development setting; do not commit private credentials or tokens. The backend's current CORS configuration allows requests by default unless `CORS_ORIGIN` is set.
-
-## Use the deployed backend
-
-The extension is configured to use `https://express-mongo-api-sgj4.onrender.com/api` by default. Load or reload the unpacked extension, then register or sign in. The first request to a hosted service may take longer if its hosting plan has been idle.
+The extension requests Chrome's `storage`, `alarms`, `notifications`, `scripting`, and `sidePanel` permissions. It contacts the deployed TaskFlow API and can optionally request access to websites for the floating widget. Grant website access only where you want the widget to run. The extension stores its signed-in session and preferences in Chrome's local extension storage; do not share exported browser data or account credentials.
 
 ## Troubleshooting
 
-- **Cannot reach the API:** Check that the backend is running, the API base URL is correct, and the extension has permission for that host. For a local backend, make sure it is listening on port `5000`.
-- **MongoDB connection fails:** Verify `MONGO_URI`, the Atlas database user's credentials, and the Atlas network access list. Restart the backend after changing `.env`.
-- **Sign-in or task requests fail:** Check the backend terminal and the extension's service-worker console at `chrome://extensions`. Sign in again if the saved session has expired.
-- **Floating widget is missing:** Enable a floating mode in extension Settings and grant the requested website access. The widget cannot run on restricted Chrome pages.
-- **Extension changes do not appear:** Reload the extension from `chrome://extensions`, then refresh the page where the widget should appear.
-
-## API routes used by the extension
-
-The backend exposes `/api/auth/register`, `/api/auth/login`, and authenticated `/api/auth/me` authentication routes. Authenticated task routes include `GET` and `POST /api/tasks`, `GET`, `PATCH`, and `DELETE /api/tasks/:id`, plus `GET /api/tasks/stats`. The health check is `GET /health`.
+- **The extension does not appear:** Confirm that Developer mode is enabled and that you loaded the folder containing `manifest.json`. Check `chrome://extensions` for an error, then reload TaskFlow.
+- **The API is unavailable:** Check your internet connection. If using the local backend, confirm it is running on port `5000` and that `extension/api.js` points to `http://localhost:5000/api`. A hosted service may take a little time to wake up.
+- **Login or task actions fail:** Check that the account credentials are correct and sign in again if the saved session expired. For a local backend, check its terminal output and MongoDB connection.
+- **The floating widget is missing:** Enable floating mode in TaskFlow settings and grant site access when Chrome asks. Refresh the website after granting access.
+- **The side panel is unavailable:** Enable side-panel mode in TaskFlow settings, then open the panel using Chrome's side-panel controls.
+- **Changes do not show up:** Select **Reload** for TaskFlow at `chrome://extensions`; refresh any website where the floating widget should appear.
 
 ## Repository hygiene
 
-`.env.example` contains placeholders only. Put real environment values in the ignored `.env` file, and do not commit JWTs, database credentials, tokens, dependency folders, or generated build output.
+`.env.example` contains placeholders only. Keep real environment values in the ignored `.env` file. `.gitignore` excludes environment files, dependencies, logs, build output, and ZIP archives. Never commit JWTs, database credentials, tokens, or generated files.

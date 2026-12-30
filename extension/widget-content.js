@@ -6,7 +6,11 @@
   const APPEARANCE_KEY = 'taskflowAppearance';
   const PREFS_KEY = 'taskflowWidgetPreferences';
   const AUTH_KEY = 'taskflowAuth';
-  const DEFAULT_PREFERENCES = { minimized: false, position: null };
+  const DEFAULT_PREFERENCES = { minimized: false, position: null, width: 292, height: 440 };
+  const MIN_WIDGET_WIDTH = 280;
+  const MAX_WIDGET_WIDTH = 720;
+  const MIN_WIDGET_HEIGHT = 260;
+  const MAX_WIDGET_HEIGHT = 800;
   const CUSTOM_COLOUR_DEFAULTS = {
     bear: { background: '#F4EDDF', surface: '#FFFAF1', accent: '#896346', primaryText: '#41362B', secondaryText: '#756452', border: '#E8DDCB' },
     flowers: { background: '#FFF0F3', surface: '#FFF8F8', accent: '#A65370', primaryText: '#503C45', secondaryText: '#795766', border: '#F0DCE2' },
@@ -176,7 +180,7 @@
     const widgetStyles = new CSSStyleSheet();
     widgetStyles.replaceSync(`
       :host { all:initial; position:fixed; z-index:2147483647; display:block; }
-      .shell { position:relative; color-scheme:light; --page:#f4eddf; --surface:#fffaf1; --ink:#41362b; --muted:#756452; --line:#e8ddcb; --accent:#896346; --accent-hover:#725037; --accent-contrast:#fffaf4; --soft:#eee2d1; --decoration:#b98d5d; --danger:#a64e4e; --taskflow-font:system-ui,-apple-system,"Segoe UI",sans-serif; width:292px; color:var(--ink); font:13px/1.4 var(--taskflow-font); }
+      .shell { position:relative; box-sizing:border-box; color-scheme:light; --page:#f4eddf; --surface:#fffaf1; --ink:#41362b; --muted:#756452; --line:#e8ddcb; --accent:#896346; --accent-hover:#725037; --accent-contrast:#fffaf4; --soft:#eee2d1; --decoration:#b98d5d; --danger:#a64e4e; --taskflow-font:system-ui,-apple-system,"Segoe UI",sans-serif; width:var(--widget-width,292px); height:var(--widget-height,440px); color:var(--ink); font:13px/1.4 var(--taskflow-font); }
       .shell[data-theme="flowers"] { --page:#fff0f3; --surface:#fff8f8; --ink:#503c45; --muted:#795766; --line:#f0dce2; --accent:#a65370; --accent-hover:#894159; --accent-contrast:#fff9fa; --soft:#f8e3e9; --decoration:#cc8e9f; --danger:#a64e60; }
       .shell[data-theme="classic"] { --page:#f7f5ef; --surface:#fffefa; --ink:#35342f; --muted:#6e6d65; --line:#e8e5dc; --accent:#6f7666; --accent-hover:#555d4e; --accent-contrast:#fff; --soft:#eeeee7; --decoration:#9c9b82; --danger:#a64e4e; }
       .shell[data-theme="dark"] { color-scheme:dark; --page:#17161d; --surface:#211f29; --ink:#f1edf7; --muted:#a39bad; --line:#3a3545; --accent:#a58ad6; --accent-hover:#b69be5; --accent-contrast:#20192d; --soft:#373044; --decoration:#c1a8ec; --danger:#ef9099; }
@@ -194,7 +198,7 @@
       .shell[data-theme="dark"][data-palette="sage"] { --page:#151c17; --surface:#1d2820; --ink:#eef5ef; --muted:#aab9ac; --line:#3a4b3d; --accent:#8fbd96; --accent-hover:#a7cdaa; --accent-contrast:#17241a; --soft:#2c4030; --decoration:#a5c9a7; --danger:#ff9ba4; }
       .shell[data-theme="dark"][data-palette="rose"] { --page:#20151b; --surface:#2b1d25; --ink:#fff0f4; --muted:#c4a6b0; --line:#4b3440; --accent:#db91ab; --accent-hover:#efabc0; --accent-contrast:#2b1821; --soft:#482d39; --decoration:#e4a4b9; --danger:#ff9ba4; }
       [hidden] { display:none !important; }
-      .panel { position:relative; isolation:isolate; overflow:hidden; border:1px solid var(--line); border-radius:15px; background:var(--surface); color:var(--ink); box-shadow:0 12px 35px #0003; }
+      .panel { position:relative; box-sizing:border-box; isolation:isolate; display:flex; width:100%; height:100%; flex-direction:column; overflow:hidden; border:1px solid var(--line); border-radius:15px; background:var(--surface); color:var(--ink); box-shadow:0 12px 35px #0003; }
       .panel { transition:opacity .16s ease,transform .16s ease,visibility .16s; }
       .bar { display:flex; align-items:center; justify-content:space-between; gap:9px; padding:10px 11px; background:var(--soft); }
       .drag-handle { display:flex; min-width:0; flex:1; align-items:center; gap:8px; padding:3px 1px; border:0; background:transparent; color:var(--ink); cursor:grab; user-select:none; touch-action:none; text-align:left; font:inherit; font-weight:700; }
@@ -213,7 +217,21 @@
       .control:hover { border-color:var(--line); background:var(--surface); }
       .control:focus-visible, .launcher:focus-visible, .drag-handle:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 45%,transparent); outline-offset:2px; }
       button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-      .content { padding:11px; }
+      .resize-handle { position:absolute; z-index:8; display:grid; box-sizing:border-box; place-items:center; padding:0; border:0; background:color-mix(in srgb,var(--accent) 45%,var(--surface)); color:var(--accent-contrast); opacity:.72; touch-action:none; }
+      .resize-handle:hover, .resize-handle:focus-visible { opacity:1; }
+      .resize-n, .resize-s { left:18px; right:18px; height:10px; border-radius:99px; cursor:ns-resize; }
+      .resize-n { top:-5px; }
+      .resize-s { bottom:-5px; }
+      .resize-e, .resize-w { top:18px; bottom:18px; width:10px; border-radius:99px; cursor:ew-resize; }
+      .resize-e { right:-5px; }
+      .resize-w { left:-5px; }
+      .resize-ne, .resize-nw, .resize-se, .resize-sw { width:16px; height:16px; border-radius:5px; }
+      .resize-ne { top:-6px; right:-6px; cursor:nesw-resize; }
+      .resize-nw { top:-6px; left:-6px; cursor:nwse-resize; }
+      .resize-se { right:-7px; bottom:-7px; width:20px; height:20px; border:1px solid var(--surface); background:var(--accent); box-shadow:0 2px 7px #0004; cursor:nwse-resize; font-size:13px; font-weight:800; }
+      .resize-sw { bottom:-6px; left:-6px; cursor:nesw-resize; }
+      .content { box-sizing:border-box; min-height:0; display:flex; flex:1; flex-direction:column; overflow:hidden; padding:11px; }
+      .task-area { display:flex; min-height:0; flex:1; flex-direction:column; }
       .loading { display:flex; align-items:center; gap:8px; padding:8px 0; color:var(--muted); font-size:11px; }
       .spinner { width:13px; height:13px; border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; }
       @keyframes spin { to { transform:rotate(360deg); } }
@@ -223,17 +241,12 @@
       .auth-panel p { margin:0 0 9px; color:var(--muted); font-size:11px; }
       .login-button, .add-button { border:0; border-radius:8px; padding:8px 10px; background:var(--accent); color:var(--accent-contrast); font-weight:700; }
       .login-button:hover, .add-button:hover { background:var(--accent-hover); }
-      .task-toolbar { display:flex; align-items:center; gap:6px; margin-bottom:8px; }
+      .task-toolbar { display:flex; flex:0 0 auto; align-items:center; gap:6px; margin-bottom:8px; }
       .task-tabs { display:flex; min-width:0; flex:1; gap:3px; padding:3px; border-radius:9px; background:var(--soft); }
       .task-tab { display:flex; min-width:0; flex:1; align-items:center; justify-content:center; gap:4px; padding:6px 5px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--muted); font-size:9px; font-weight:700; white-space:nowrap; }
       .task-tab[aria-pressed="true"] { border-color:var(--line); background:var(--surface); color:var(--ink); }
       .task-tab-count { min-width:16px; padding:1px 4px; border-radius:99px; background:color-mix(in srgb,var(--accent) 12%,transparent); color:var(--accent); font-size:8px; text-align:center; }
-      .list-scroll-controls { display:flex; flex:0 0 auto; gap:3px; }
-      .scroll-button { display:grid; width:25px; height:25px; place-items:center; border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--ink); font-size:13px; font-weight:700; transition:background .14s,color .14s,opacity .14s; }
-      .scroll-button:not(:disabled):hover { border-color:var(--accent); background:var(--soft); color:var(--accent); }
-      .scroll-button:not(:disabled):active { transform:scale(.92); }
-      .scroll-button:disabled { cursor:not-allowed; opacity:.38; }
-      .list { display:grid; align-content:start; grid-auto-rows:max-content; gap:6px; max-height:260px; overflow:auto; overscroll-behavior:contain; scroll-behavior:smooth; scrollbar-color:var(--decoration) var(--soft); }
+      .list { display:grid; min-width:0; min-height:0; flex:1; align-content:start; grid-auto-rows:max-content; gap:6px; overflow:auto; overscroll-behavior:contain; scrollbar-color:var(--decoration) var(--soft); }
       .task { display:flex; align-items:center; gap:7px; padding:7px; border:1px solid var(--line); border-radius:9px; }
       .task-copy { min-width:0; flex:1; }
       .task-title { display:block; overflow-wrap:anywhere; color:var(--ink); font-size:11px; }
@@ -268,9 +281,10 @@
       .launcher:active { cursor:grabbing; }
       .shell.minimized .panel { position:absolute; right:0; bottom:0; width:292px; visibility:hidden; opacity:0; transform:translateY(4px) scale(.98); pointer-events:none; }
       .launcher-mark { display:grid; width:31px; height:31px; place-items:center; border-radius:11px 11px 11px 4px; background:var(--accent); color:var(--accent-contrast); }
-      .shell.minimized { display:flex; width:max-content; align-items:center; gap:7px; }
+      .shell.minimized { display:flex; width:max-content; height:auto; align-items:center; gap:7px; }
       .shell.minimized .launcher { display:grid; }
       .shell.minimized .launcher { animation:widget-launcher-in .16s ease both; }
+      .shell.minimized .resize-handle { display:none; }
       @keyframes widget-launcher-in { from { opacity:0; transform:scale(.9); } to { opacity:1; transform:scale(1); } }
       .shell[data-theme="flowers"] .launcher-mark { border-radius:50% 50% 5px 50%; }
       .shell[data-theme="classic"] .launcher-mark { border-radius:50%; }
@@ -281,7 +295,7 @@
       .shell[data-theme="dark"].celebrating .brand-name::after { content:" ✦ ✧ ★"; color:#d3b9ff; text-shadow:0 0 12px #ae83ff; animation:stars 1s ease-in-out 2; }
       @keyframes petals { 50% { transform:translateY(8px) rotate(12deg); } }
       @keyframes stars { 50% { transform:scale(1.25); } }
-      @media (prefers-reduced-motion:reduce) { .spinner,.shell.celebrating *,.celebration-particle,.launcher { animation:none !important; } .panel,.launcher,.check-visual,.check-visual::after,.scroll-button { transition:none !important; } .list { scroll-behavior:auto; } .celebration-particles { display:none !important; } .check-visual,.check-visual::after,.scroll-button { transform:none !important; } }
+      @media (prefers-reduced-motion:reduce) { .spinner,.shell.celebrating *,.celebration-particle,.launcher { animation:none !important; } .panel,.launcher,.check-visual,.check-visual::after { transition:none !important; } .list { scroll-behavior:auto; } .celebration-particles { display:none !important; } .check-visual,.check-visual::after { transform:none !important; } }
     `);
     shadow.adoptedStyleSheets = [widgetStyles];
     shadow.innerHTML = `
@@ -312,10 +326,6 @@
                   <button class="task-tab" type="button" data-task-tab="todo" aria-pressed="true">To Do <span class="task-tab-count todo-count">0</span></button>
                   <button class="task-tab" type="button" data-task-tab="completed" aria-pressed="false">Completed <span class="task-tab-count completed-count">0</span></button>
                 </div>
-                <div class="list-scroll-controls" role="group" aria-label="Scroll task list">
-                  <button class="scroll-button scroll-up" type="button" aria-label="Scroll tasks up" title="Scroll up" disabled>↑</button>
-                  <button class="scroll-button scroll-down" type="button" aria-label="Scroll tasks down" title="Scroll down" disabled>↓</button>
-                </div>
               </div>
               <p class="empty" hidden>No tasks yet. Add one whenever you are ready.</p>
               <div class="list" aria-label="Task list"></div>
@@ -328,6 +338,14 @@
             <p class="status" role="status" aria-live="polite"></p>
           </div>
         </div>
+        <button class="resize-handle resize-n" data-resize="n" type="button" aria-label="Resize widget from top edge"></button>
+        <button class="resize-handle resize-e" data-resize="e" type="button" aria-label="Resize widget from right edge"></button>
+        <button class="resize-handle resize-s" data-resize="s" type="button" aria-label="Resize widget from bottom edge"></button>
+        <button class="resize-handle resize-w" data-resize="w" type="button" aria-label="Resize widget from left edge"></button>
+        <button class="resize-handle resize-ne" data-resize="ne" type="button" aria-label="Resize widget from top-right corner"></button>
+        <button class="resize-handle resize-nw" data-resize="nw" type="button" aria-label="Resize widget from top-left corner"></button>
+        <button class="resize-handle resize-se" data-resize="se" type="button" aria-label="Resize widget from bottom-right corner">↘</button>
+        <button class="resize-handle resize-sw" data-resize="sw" type="button" aria-label="Resize widget from bottom-left corner"></button>
         <button class="launcher" type="button" aria-label="Expand TaskFlow widget" title="Expand">
           <span class="launcher-mark" aria-hidden="true">✦</span>
         </button>
@@ -353,13 +371,13 @@
     const completedTabButton = shadow.querySelector('[data-task-tab="completed"]');
     const todoCount = shadow.querySelector('.todo-count');
     const completedCount = shadow.querySelector('.completed-count');
-    const scrollUpButton = shadow.querySelector('.scroll-up');
-    const scrollDownButton = shadow.querySelector('.scroll-down');
+    const resizeHandles = [...shadow.querySelectorAll('.resize-handle')];
     const form = shadow.querySelector('.add');
     const input = shadow.querySelector('#quick-task');
     const status = shadow.querySelector('.status');
     let preferences = { ...DEFAULT_PREFERENCES, ...(initialPreferences || {}) };
     let isDragging = false;
+    let isResizing = false;
     let taskLoadSequence = 0;
     let taskLoadPromise = null;
     let taskRefreshPending = false;
@@ -438,6 +456,20 @@
       return bounded;
     }
 
+    function applyWidgetDimensions(width, height) {
+      const maxWidth = Math.max(1, Math.min(MAX_WIDGET_WIDTH, window.innerWidth));
+      const maxHeight = Math.max(1, Math.min(MAX_WIDGET_HEIGHT, window.innerHeight));
+      const requestedWidth = Number.isFinite(width) ? width : DEFAULT_PREFERENCES.width;
+      const requestedHeight = Number.isFinite(height) ? height : DEFAULT_PREFERENCES.height;
+      const bounded = {
+        width: Math.round(Math.min(maxWidth, Math.max(Math.min(MIN_WIDGET_WIDTH, maxWidth), requestedWidth))),
+        height: Math.round(Math.min(maxHeight, Math.max(Math.min(MIN_WIDGET_HEIGHT, maxHeight), requestedHeight))),
+      };
+      shell.style.setProperty('--widget-width', `${bounded.width}px`);
+      shell.style.setProperty('--widget-height', `${bounded.height}px`);
+      return bounded;
+    }
+
     async function savePreferences(patch) {
       const result = await sendMessage({ type: 'TASKFLOW_WIDGET_UPDATE_PREFERENCES', patch });
       if (!result || !result.ok) {
@@ -513,17 +545,6 @@
         dueDate: task.dueDate || null,
         tags: task.tags || [],
       })));
-    }
-
-    function updateScrollControls() {
-      const maxScroll = Math.max(0, list.scrollHeight - list.clientHeight);
-      scrollUpButton.disabled = list.scrollTop <= 1;
-      scrollDownButton.disabled = maxScroll <= 1 || list.scrollTop >= maxScroll - 1;
-    }
-
-    function scrollTaskList(direction) {
-      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
-      list.scrollBy({ top: direction * Math.max(70, list.clientHeight * 0.75), behavior });
     }
 
     function selectTaskTab(tab) {
@@ -666,7 +687,6 @@
       taskArea.hidden = false;
       hasLoadedTasks = true;
       setError('');
-      requestAnimationFrame(updateScrollControls);
     }
 
     async function performTaskLoad(requestId) {
@@ -726,12 +746,6 @@
 
     todoTabButton.addEventListener('click', () => selectTaskTab('todo'));
     completedTabButton.addEventListener('click', () => selectTaskTab('completed'));
-    list.addEventListener('scroll', () => {
-      tabScrollPositions[activeTaskTab] = list.scrollTop;
-      updateScrollControls();
-    }, { passive: true });
-    scrollUpButton.addEventListener('click', () => scrollTaskList(-1));
-    scrollDownButton.addEventListener('click', () => scrollTaskList(1));
 
     minimizeButton.addEventListener('click', () => { void toggleMinimized(true); });
     maximizeButton.addEventListener('click', async () => {
@@ -878,6 +892,93 @@
       handle.addEventListener('pointercancel', cancelDrag);
     }
 
+    let resizeState = null;
+    function beginResize(handle, event) {
+      if (event.button !== 0 || event.isPrimary === false) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = root.getBoundingClientRect();
+      resizeState = {
+        handle,
+        direction: handle.dataset.resize,
+        pointerId: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        changed: false,
+      };
+      isResizing = true;
+      handle.setPointerCapture(event.pointerId);
+    }
+
+    function resizeWidget(event) {
+      if (!resizeState || event.pointerId !== resizeState.pointerId) return;
+      event.preventDefault();
+      const state = resizeState;
+      const deltaX = event.clientX - state.x;
+      const deltaY = event.clientY - state.y;
+      const fromWest = state.direction.includes('w');
+      const fromNorth = state.direction.includes('n');
+      const changesWidth = fromWest || state.direction.includes('e');
+      const changesHeight = fromNorth || state.direction.includes('s');
+      const maxWidth = Math.min(
+        MAX_WIDGET_WIDTH,
+        Math.max(1, fromWest ? state.right : window.innerWidth - state.left),
+      );
+      const maxHeight = Math.min(
+        MAX_WIDGET_HEIGHT,
+        Math.max(1, fromNorth ? state.bottom : window.innerHeight - state.top),
+      );
+      const width = changesWidth
+        ? Math.round(Math.min(maxWidth, Math.max(Math.min(MIN_WIDGET_WIDTH, maxWidth), state.width + (fromWest ? -deltaX : deltaX))))
+        : state.width;
+      const height = changesHeight
+        ? Math.round(Math.min(maxHeight, Math.max(Math.min(MIN_WIDGET_HEIGHT, maxHeight), state.height + (fromNorth ? -deltaY : deltaY))))
+        : state.height;
+      const dimensions = applyWidgetDimensions(width, height);
+      const position = applyPosition({
+        left: fromWest ? state.right - dimensions.width : state.left,
+        top: fromNorth ? state.bottom - dimensions.height : state.top,
+      });
+      preferences.width = dimensions.width;
+      preferences.height = dimensions.height;
+      preferences.position = position;
+      state.changed = state.changed || dimensions.width !== state.width || dimensions.height !== state.height;
+    }
+
+    async function finishResize(event) {
+      if (!resizeState || event.pointerId !== resizeState.pointerId) return;
+      const changed = resizeState.changed;
+      resizeState = null;
+      isResizing = false;
+      if (!changed) return;
+      try {
+        const dimensions = applyWidgetDimensions(preferences.width, preferences.height);
+        preferences.width = dimensions.width;
+        preferences.height = dimensions.height;
+        preferences.position = applyPosition(preferences.position);
+        await savePreferences({
+          width: preferences.width,
+          height: preferences.height,
+          position: preferences.position,
+        });
+      } catch (error) {
+        setError(`Could not save widget size: ${error.message}`);
+      }
+    }
+
+    for (const handle of resizeHandles) {
+      handle.addEventListener('pointerdown', (event) => beginResize(handle, event));
+      handle.addEventListener('pointermove', resizeWidget);
+      handle.addEventListener('pointerup', (event) => { void finishResize(event); });
+      handle.addEventListener('pointercancel', (event) => { void finishResize(event); });
+    }
+
     function onRuntimeMessage(message) {
       if (instance.contextInvalidated) return;
       if (message && message.type === 'TASKFLOW_WIDGET_REMOVE') {
@@ -894,7 +995,8 @@
       if (changes[PREFS_KEY]) {
         preferences = { ...DEFAULT_PREFERENCES, ...(changes[PREFS_KEY].newValue || {}) };
         setMinimized(preferences.minimized);
-        if (!isDragging) clampAndPersistPosition();
+        if (!isResizing) applyWidgetDimensions(preferences.width, preferences.height);
+        if (!isDragging && !isResizing) clampAndPersistPosition();
       }
       if (changes[AUTH_KEY]) {
         taskLoadSequence += 1;
@@ -907,7 +1009,8 @@
     }
 
     function onResize() {
-      if (!root.isConnected || isDragging) return;
+      if (!root.isConnected || isDragging || isResizing) return;
+      applyWidgetDimensions(preferences.width, preferences.height);
       const position = applyPosition(preferences.position);
       if (preferences.position && (position.left !== preferences.position.left || position.top !== preferences.position.top)) {
         preferences.position = position;
@@ -946,6 +1049,7 @@
     shell.dataset.theme = ['bear', 'flowers', 'classic', 'dark'].includes(theme) ? theme : 'bear';
     applyAppearance(shell, appearance);
     setMinimized(preferences.minimized);
+    applyWidgetDimensions(preferences.width, preferences.height);
     (document.body || document.documentElement).append(root);
     clampAndPersistPosition();
     window.addEventListener('resize', onResize);

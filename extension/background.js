@@ -24,6 +24,12 @@ const DEFAULT_SETTINGS = {
   dueDateRemindersEnabled: false,
   widgetMode: 'off',
 };
+const DEFAULT_WIDGET_PREFERENCES = {
+  minimized: false,
+  position: null,
+  width: 292,
+  height: 440,
+};
 
 function isWidgetEnabled(settings) {
   return settings.widgetMode === 'floating' || settings.widgetMode === 'both';
@@ -369,6 +375,12 @@ function updateWidgetPreferences(patch) {
       top: Math.max(0, patch.position.top),
     };
   }
+  if (Number.isFinite(patch.width)) {
+    validPatch.width = Math.round(Math.max(280, Math.min(720, patch.width)));
+  }
+  if (Number.isFinite(patch.height)) {
+    validPatch.height = Math.round(Math.max(260, Math.min(800, patch.height)));
+  }
   if (Object.keys(validPatch).length === 0) {
     return Promise.reject(new Error('Invalid widget preferences.'));
   }
@@ -377,8 +389,7 @@ function updateWidgetPreferences(patch) {
     .then(async () => {
       const saved = await TaskFlowAPI.storageGet(WIDGET_PREFERENCES_KEY);
       const preferences = {
-        minimized: false,
-        position: null,
+        ...DEFAULT_WIDGET_PREFERENCES,
         ...(saved.taskflowWidgetPreferences || {}),
         ...validPatch,
       };
